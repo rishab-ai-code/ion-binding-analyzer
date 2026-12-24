@@ -6,7 +6,7 @@ with highlighted/circled predicted ion-binding site.
 from __future__ import annotations
 
 import math
-from typing import List
+from typing import Dict, List, Tuple
 import py3Dmol
 import streamlit.components.v1 as components
 
@@ -134,3 +134,13 @@ def render_dna_structure(sequence: str, width: int = 700, height: int = 450) -> 
     view.zoomTo()
     view.spin(False)
     components.html(view._make_html(), height=height + 10, width=width)
+
+
+def fetch_structure(seq_id: str, sequence: str) -> Tuple[str, Dict[str, str]]:
+    """Compatibility wrapper expected by app.py; returns (pdb_text, metadata)."""
+    pdb_text = _build_bdna_pdb(sequence)
+    return pdb_text, {"seq_id": seq_id, "source": "programmatic_B-DNA"}
+
+
+# Alias in case app.py uses show_3d_dna
+show_3d_dna = render_dna_structure
