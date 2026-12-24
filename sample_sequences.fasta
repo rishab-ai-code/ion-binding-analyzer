@@ -1,0 +1,10 @@
+>G_rich_telomere_repeat G-quadruplex forming sequence (K+/Na+ binding)
+GGGTTAGGGTTAGGGTTAGGGGGGTTAGGGTTAGGGTTAGGG
+>AT_rich_promotor AT-rich region (Mg2+/Ca2+ minor groove binding)
+AAAAATTTTTAAAAAATTTTTAAAAAATTTTTAAAAAATTTT
+>poly_tract_sequence A-tract minor groove narrowing sequence
+AAAAAATTTTTCAAAAAATTTTTCAAAAAATTTTTCAAAAAA
+>GC_rich_island High GC content stable duplex
+GCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGCGC
+>balanced_control Balanced A/T/G/C sequence control
+ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGAT
