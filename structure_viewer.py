@@ -77,20 +77,27 @@ def _build_bdna_pdb(sequence: str) -> str:
     return "\n".join(lines)
 
 
-def render_dna_structure(sequence: str, width: int = 700, height: int = 450) -> None:
-    """Render an interactive 3D B-DNA helix with a circled/highlighted ion-binding site."""
-    pdb_data = _build_bdna_pdb(sequence)
-    seq_len = min(len(sequence or "ATGCGTACGTATGCGTACGT"), 36)
+def render_viewer(pdb_text: str, *args, width: int = 700, height: int = 450, **kwargs) -> None:
+    """Compatibility wrapper for app.py's structure_viewer.render_viewer(...) call."""
+    coords = []
+    for line in (pdb_text or "").splitlines():
+        if line.startswith("ATOM") and len(line) >= 54:
+            try:
+                x = float(line[30:38])
+                y = float(line[38:46])
+                z = float(line[46:54])
+                coords.append((x, y, z))
+            except ValueError:
+                pass
 
-    # Pick the middle of the helix as the default highlighted ion-binding site
-    site_idx = seq_len // 2
-    site_z = site_idx * 3.4
-    site_angle = site_idx * (34.3 * math.pi / 180.0)
-    site_x = 4.5 * math.cos(site_angle)
-    site_y = 4.5 * math.sin(site_angle)
+    if coords:
+        mid = coords[len(coords) // 2]
+        site_x, site_y, site_z = mid[0] * 0.45, mid[1] * 0.45, mid[2]
+    else:
+        site_x, site_y, site_z = 0.0, 0.0, 0.0
 
     view = py3Dmol.view(width=width, height=height)
-    view.addModel(pdb_data, "pdb")
+    view.addModel(pdb_text, "pdb")
 
     # Style the full B-DNA double helix as crisp sticks & small spheres
     view.setStyle(
@@ -118,7 +125,6 @@ def render_dna_structure(sequence: str, width: int = 700, height: int = 450) -> 
             "opacity": 0.25,
         }
     )
-
     view.addLabel(
         "Ion Binding Site",
         {
@@ -134,6 +140,12 @@ def render_dna_structure(sequence: str, width: int = 700, height: int = 450) -> 
     view.zoomTo()
     view.spin(False)
     components.html(view._make_html(), height=height + 10, width=width)
+
+
+def render_dna_structure(sequence: str, width: int = 700, height: int = 450) -> None:
+    """Render an interactive 3D B-DNA helix directly from a sequence."""
+    pdb_data = _build_bdna_pdb(sequence)
+    render_viewer(pdb_data, width=width, height=height)
 
 
 def fetch_structure(seq_id: str, sequence: str) -> Tuple[str, Dict[str, str]]:
