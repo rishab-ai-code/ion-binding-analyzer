@@ -1,8 +1,5 @@
 """
-app.py — IonBindingAnalyzer: DNA Ionic Binding & Biophysical Analysis App.
-
-Batch DNA sequence analysis, 3D structure generation, and ion-binding prediction.
-Free, open-source, zero API keys required.
+app.py — IonBindingAnalyzer: Comprehensive DNA Ionic Binding & Biophysical Analysis App.
 """
 
 from __future__ import annotations
@@ -29,15 +26,20 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Constants
+# Constants — ALL supported ions
 # ---------------------------------------------------------------------------
 
 TARGET_IONS: List[str] = [
-    "All Ions (Monovalent & Divalent)",
-    "K+ / Potassium",
-    "Na+ / Sodium",
+    "All Ions (Metal & Monovalent / Divalent)",
+    "Cu2+ / Copper",
+    "Zn2+ / Zinc",
+    "Fe2+ / Iron (II)",
+    "Fe3+ / Iron (III)",
     "Mg2+ / Magnesium",
     "Ca2+ / Calcium",
+    "Mn2+ / Manganese",
+    "K+ / Potassium",
+    "Na+ / Sodium",
 ]
 
 MAX_SEQUENCES: int = 1_000
@@ -60,8 +62,8 @@ with st.sidebar:
     selected_ions = st.multiselect(
         "Target ion(s) to screen",
         options=TARGET_IONS,
-        default=["All Ions (Monovalent & Divalent)"],
-        help="Select monovalent (K+, Na+) or divalent (Mg2+, Ca2+) target ions.",
+        default=["All Ions (Metal & Monovalent / Divalent)"],
+        help="Select any combination of metal and monovalent/divalent ions.",
     )
 
     st.divider()
@@ -93,7 +95,7 @@ st.title("🧬 IonBindingAnalyzer: DNA Edition")
 st.markdown(
     """
 Batch DNA sequence analysis, minor-groove electrostatic potential estimation,
-G-quadruplex (G4) monovalent/divalent ion screening, and 3D B-DNA structure modeling.
+multimetal & monovalent/divalent ion screening, and 3D B-DNA structure modeling.
     """
 )
 
@@ -102,7 +104,7 @@ tab_upload, tab_paste = st.tabs(["📁 Upload FASTA", "✏️ Paste Sequences"])
 parsed_inputs: List[Tuple[str, str]] = []
 
 with tab_upload:
-    uploaded_file = file_uploader = st.file_uploader(
+    uploaded_file = st.file_uploader(
         "Upload a multi-FASTA DNA file (.fasta, .fa, .fna, .txt)",
         type=["fasta", "fa", "fna", "txt"],
     )
@@ -283,8 +285,7 @@ if st.session_state.analysis_results:
 
 # ---------------------------------------------------------------------------
 # Footer
-# ---------------------------------------------------------------------------
-
+# ------------------------------------------------end
 st.divider()
 st.caption(
     "IonBindingAnalyzer (DNA Edition) • Built with Streamlit, Biopython, pandas, & py3Dmol. "

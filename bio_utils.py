@@ -18,7 +18,6 @@ def _clean_dna_sequence(sequence: str) -> str:
     if not sequence:
         return ""
     cleaned = re.sub(r"[\s\d\-\.]", "", sequence).upper()
-    # Replace RNA uracil with thymine
     return cleaned.replace("U", "T")
 
 
@@ -47,19 +46,11 @@ def parse_fasta(text: str, max_sequences: int = 1_000) -> List[Tuple[str, str]]:
 
 
 def detect_sequence_type(sequence: str) -> str:
-    """Confirm sequence is DNA/RNA."""
     return "DNA"
 
 
 def compute_dna_properties(sequence: str) -> Dict[str, float | int | str]:
-    """Compute DNA-specific physicochemical features:
-    - Length (bp)
-    - GC Content (%)
-    - Melting Temperature Tm (°C) using simplified salt-adjusted formula
-    - Net Charge (-2e per bp)
-    - G-Quadruplex (G4) motif presence
-    - A-tract / T-tract count (runs of 4+ A or T)
-    """
+    """Compute DNA physicochemical properties."""
     seq = _clean_dna_sequence(sequence)
     length = len(seq)
     if length == 0:
@@ -76,7 +67,6 @@ def compute_dna_properties(sequence: str) -> Dict[str, float | int | str]:
     c_count = seq.count("C")
     gc_content = round(((g_count + c_count) / length) * 100.0, 2)
 
-    # Melting temperature estimation (Wallace rule / standard salt formula)
     if length >= 14:
         tm = round(64.9 + 41.0 * (g_count + c_count - 16.4) / length, 1)
     else:
@@ -84,15 +74,10 @@ def compute_dna_properties(sequence: str) -> Dict[str, float | int | str]:
         t_count = seq.count("T")
         tm = round(2.0 * (a_count + t_count) + 4.0 * (g_count + c_count), 1)
 
-    # Net phosphate backbone charge (-2 per base pair)
     net_charge = -2 * length
-
-    # G-quadruplex (G4) scan: G{3,} N{1,7} G{3,} N{1,7} G{3,} N{1,7} G{3,}
     g4_pattern = re.compile(r"G{3,}[A-Z]{1,7}G{3,}[A-Z]{1,7}G{3,}[A-Z]{1,7}G{3,}")
     has_g4 = bool(g4_pattern.search(seq))
     g4_str = "Yes (G4 Motif)" if has_g4 else "No"
-
-    # A-tract / T-tract detection (runs of 4 or more A's or T's)
     a_tracts = len(re.findall(r"A{4,}", seq)) + len(re.findall(r"T{4,}", seq))
 
     return {
@@ -105,12 +90,11 @@ def compute_dna_properties(sequence: str) -> Dict[str, float | int | str]:
     }
 
 
-# Alias for backward compatibility
+# Dual aliases so both function names work under any circumstance
 compute_properties = compute_dna_properties
 
 
 def analyze_sequence_record(seq_id: str, raw_sequence: str) -> Dict[str, object]:
-    """Unified DNA analysis record runner."""
     seq = _clean_dna_sequence(raw_sequence)
     props = compute_dna_properties(seq)
     return {
