@@ -49,7 +49,7 @@ def detect_sequence_type(sequence: str) -> str:
     return "DNA"
 
 
-def compute_dna_properties(sequence: str) -> Dict[str, float | int | str]:
+def compute_dna_properties(seq) -> Dict[str, float | int | str]:
     """Compute DNA physicochemical properties."""
     seq = _clean_dna_sequence(sequence)
     length = len(seq)
